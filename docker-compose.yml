@@ -1,0 +1,30 @@
+x-service: &service
+  build: .
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+  environment: &env
+    DATABASE_URL: postgresql://shop:shop@postgres:5432/shop
+    REDIS_URL: redis://redis:6379
+    PORT: "3000"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U shop"], interval: 3s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+
+  orders:
+    <<: *service
+    environment: { <<: *env, SERVICE: orders }
+    ports: ["3001:3000"]
+  inventory:
+    <<: *service
+    environment: { <<: *env, SERVICE: inventory }
+    ports: ["3002:3000"]
+  payments:
+    <<: *service
+    environment: { <<: *env, SERVICE: payments }
+    ports: ["3003:3000"]
