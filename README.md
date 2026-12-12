@@ -71,6 +71,20 @@ The payment processor is a fake with fixed rules (customers whose id starts with
 `blocked` are declined, and so is any amount over the limit), so every path can be
 shown without a real card.
 
+## Deploy
+
+All three services come from the same image; the `SERVICE` variable picks which one a
+container runs (`orders`, `inventory` or `payments`). They share one PostgreSQL database
+and one Redis instance, and each service creates its own schema on start.
+
+1. Provision PostgreSQL 16 and Redis 7.
+2. Run three containers from the image with `DATABASE_URL`, `REDIS_URL`, `PORT` and
+   `SERVICE` set (see `.env.example`). `docker-compose.yml` is a working example of the wiring.
+3. Expose only the orders service publicly; inventory and payments only need to reach
+   Redis and the database.
+
+On a single server, `docker compose up -d --build` runs the whole system.
+
 ## Tests
 
 The tests start all three services in-process against a real PostgreSQL and Redis.
